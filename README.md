@@ -1,1 +1,1 @@
-# fretboardvisualizer
+# Fretboard Visualizer
