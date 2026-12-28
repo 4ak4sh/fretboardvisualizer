@@ -196,3 +196,4 @@ button, label, select, input { touch-action: manipulation; -webkit-tap-highlight
 
 /* Use the visible height on phones: 100vh hides the bottom bar behind the browser toolbar */
 body.h-screen { height: 100vh; height: 100dvh; }
+body.h-screen { height: var(--app-h, 100dvh); }

@@ -861,3 +861,12 @@ loadState();
 state.activePanel = !desktopQuery.matches ? 'none' : (state.mode === 'analyzer' ? 'right' : 'left');
 updatePanelVisibility();
 renderAll();
+// Size the page to the area actually visible; mobile toolbars can cover part of 100vh/100dvh
+function fitViewport() {
+    const vv = window.visualViewport;
+    if (vv && vv.scale > 1.01) return; // ignore pinch-zoom
+    document.documentElement.style.setProperty('--app-h', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+}
+window.addEventListener('resize', fitViewport);
+window.visualViewport?.addEventListener('resize', fitViewport);
+fitViewport();
