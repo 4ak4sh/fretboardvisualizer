@@ -197,3 +197,76 @@ button, label, select, input { touch-action: manipulation; -webkit-tap-highlight
 /* Use the visible height on phones: 100vh hides the bottom bar behind the browser toolbar */
 body.h-screen { height: 100vh; height: 100dvh; }
 body.h-screen { height: var(--app-h, 100dvh); }
+
+/* Chord bar stays above the note dots, flush with the top so none show over it */
+#analyzerBanner { z-index: 25; top: -1rem; }
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    #analyzerBanner { top: -8px; }
+}
+
+/* Phone held upright, both neck positions: chord bar is pinned above the tabs and ignores neck scrolling */
+@media (max-width: 1023.98px) and (orientation: portrait) {
+    /* static, so the bar is positioned against <main> instead of the scrolling area */
+    #fretboardSection { position: static; }
+    #fretboardSection #analyzerBanner {
+        position: absolute; top: auto; bottom: 60px; left: 12px; right: 12px;
+        width: auto; margin: 0 auto;
+    }
+    #fretboardSection:has(#analyzerBanner:not(.hidden)) { padding-bottom: 140px; }
+    main:has(.drawer-panel:not(.is-closed)) #fretboardSection:has(#analyzerBanner:not(.hidden)) { padding-bottom: 50dvh; }
+    body:has(#fretboardSection #analyzerBanner:not(.hidden)) #toast { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Phone held upright: Rotate neck floats centred above the neck; the neck scrolls underneath its own strip */
+@media (max-width: 1023.98px) and (orientation: portrait) {
+    #fretboardSection { margin-top: 48px; padding-top: 4px; }
+    #fretboardSection #rotateBtn { position: absolute; top: 10px; left: 0; right: 0; width: max-content; margin: 0 auto; z-index: 22; }
+}
+
+/* Desktop: chord bar pinned at the bottom, Rotate neck centred on top of the neck */
+@media (min-width: 1024px) {
+    #fretboardSection { position: static; padding-top: 8px; }
+    #fretboardSection #rotateBtn { align-self: center; }
+    /* upright neck: keep the button in place while the frets scroll below it */
+    #fretboardSection:not(.horizontal) { margin-top: 48px; padding-top: 4px; }
+    #fretboardSection:not(.horizontal) #rotateBtn {
+        position: absolute; top: 10px; left: 0; right: 0; width: max-content; margin: 0 auto; z-index: 22;
+    }
+    /* reserve a strip for the bar so the neck never runs underneath it */
+    #fretboardSection:has(#analyzerBanner:not(.hidden)) { margin-bottom: 100px; --fret-h: clamp(36px, calc((100dvh - 260px) / 18), 72px); }
+    #fretboardSection #analyzerBanner {
+        position: absolute; top: auto; bottom: 12px; left: 0; right: 0; margin: 0 auto;
+    }
+    body:has(#fretboardSection #analyzerBanner:not(.hidden)) #toast { bottom: 120px; }
+}
+/* narrow desktop: centre both controls in the space beside an open panel, like the neck */
+@media (min-width: 1024px) and (max-width: 1119.98px) {
+    main:has(#leftPanel:not(.is-closed)) :is(#analyzerBanner, #fretboardSection:not(.horizontal) #rotateBtn) { left: 336px; }
+    main:has(#rightPanel:not(.is-closed)) :is(#analyzerBanner, #fretboardSection:not(.horizontal) #rotateBtn) { right: 336px; }
+}
+
+/* Phone upright, rotated neck: centre it vertically. The neck is 270px tall here,
+   so the pinned button sits well clear of its top edge (50% - 135px - 60px). */
+@media (max-width: 1023.98px) and (orientation: portrait) {
+    #fretboardSection.horizontal { margin-top: 0; padding-top: 16px; justify-content: safe center; }
+    #fretboardSection.horizontal #rotateBtn { top: max(10px, calc(50% - 219px)); }
+    /* with the chord bar showing, centre in the space above it */
+    #fretboardSection.horizontal:has(#analyzerBanner:not(.hidden)) #rotateBtn { top: max(10px, calc(50% - 281px)); }
+    /* an open bottom sheet takes the lower half, so move back to the top */
+    main:has(.drawer-panel:not(.is-closed)) #fretboardSection.horizontal { padding-top: 52px; justify-content: flex-start; }
+    main:has(.drawer-panel:not(.is-closed)) #fretboardSection.horizontal #rotateBtn { top: 10px !important; }
+}
+
+/* Upright neck: no solid strip behind Rotate neck. It floats and the frets scroll under it */
+@media (min-width: 1024px), (max-width: 1023.98px) and (orientation: portrait) {
+    #fretboardSection:not(.horizontal) { margin-top: 0; padding-top: 52px; }
+    #fretboardSection:not(.horizontal) #rotateBtn { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6); }
+}
+
+/* Desktop: more room around Rotate neck */
+@media (min-width: 1024px) {
+    #fretboardSection:not(.horizontal) { padding-top: 76px; --fret-h: clamp(36px, calc((100dvh - 190px) / 18), 72px); }
+    #fretboardSection:not(.horizontal):has(#analyzerBanner:not(.hidden)) { --fret-h: clamp(36px, calc((100dvh - 290px) / 18), 72px); }
+    #fretboardSection:not(.horizontal) #rotateBtn { top: 22px; }
+    #fretboardSection.horizontal #rotateBtn { margin-bottom: 24px; }
+}

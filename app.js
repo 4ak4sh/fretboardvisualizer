@@ -68,42 +68,93 @@ function midiToFreq(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+// Plucked-string synthesis (Karplus-Strong): a burst of noise circulates in a
+// delay line one period long and loses its brightness as it rings, like a real string.
+const stringCache = new Map();
+let guitarBus = null;
+
+function makeStringBuffer(midi) {
+    if (stringCache.has(midi)) return stringCache.get(midi);
+    const sr = audioCtx.sampleRate;
+    const freq = midiToFreq(midi);
+    const period = Math.max(2, Math.floor(sr / freq - 0.5));
+    const buffer = audioCtx.createBuffer(1, Math.floor(sr * 3), sr);
+    const out = buffer.getChannelData(0);
+
+    // The pluck: softened noise, shaped as if picked about 1/7 along the string
+    const noise = new Float32Array(period);
+    let last = 0;
+    for (let i = 0; i < period; i++) {
+        last += 0.55 * (Math.random() * 2 - 1 - last);
+        noise[i] = last;
+    }
+    const pick = Math.max(1, Math.round(period * 0.14));
+    let mean = 0;
+    for (let i = 0; i < period; i++) {
+        out[i] = noise[i] - noise[(i + period - pick) % period];
+        mean += out[i] / period;
+    }
+    for (let i = 0; i < period; i++) out[i] -= mean;
+
+    // Low strings ring longer than high ones
+    const ringSeconds = Math.min(5, Math.max(1.5, 5 - (midi - 40) * 0.08));
+    const loss = Math.pow(0.001, 1 / (ringSeconds * freq));
+    for (let i = period; i < out.length; i++) {
+        out[i] = loss * 0.5 * (out[i - period] + (i > period ? out[i - period - 1] : 0));
+    }
+
+    let peak = 0;
+    for (let i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
+    for (let i = 0; i < out.length; i++) out[i] /= peak || 1;
+
+    // Playback rate corrects the rounding of the period, so the note stays in tune
+    const note = { buffer, rate: freq * (period + 0.5) / sr };
+    stringCache.set(midi, note);
+    return note;
+}
+
+// Shared "guitar body": wooden resonances, softened top end and a limiter for strums
+function getGuitarBus() {
+    if (guitarBus) return guitarBus;
+    const filter = (type, freq, q, gain) => {
+        const f = audioCtx.createBiquadFilter();
+        f.type = type;
+        f.frequency.value = freq;
+        f.Q.value = q;
+        f.gain.value = gain;
+        return f;
+    };
+    const chain = [
+        filter('highpass', 70, 0.7, 0),
+        filter('peaking', 110, 2, 5),
+        filter('peaking', 220, 2, 3),
+        filter('peaking', 2500, 1, 2),
+        filter('lowpass', 5500, 0.6, 0),
+        audioCtx.createDynamicsCompressor()
+    ];
+    chain.forEach((node, i) => node.connect(chain[i + 1] || audioCtx.destination));
+    guitarBus = chain[0];
+    return guitarBus;
+}
+
 function playGuitarNote(midi, delay = 0, duration = 1.6) {
     try {
         ensureAudioCtx();
         const now = audioCtx.currentTime + delay;
-        const freq = midiToFreq(midi);
-
-        const osc1 = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        osc1.type = 'triangle';
-        osc2.type = 'sawtooth';
-        osc1.frequency.setValueAtTime(freq, now);
-        osc2.frequency.setValueAtTime(freq, now);
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(Math.min(freq * 6, 4800), now);
-        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 320), now + 0.45);
+        const { buffer, rate } = makeStringBuffer(midi);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.playbackRate.value = rate;
 
         const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.22, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.setValueAtTime(0.3, now + duration);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.6);
 
-        const osc2Gain = audioCtx.createGain();
-        osc2Gain.gain.setValueAtTime(0.35, now);
-
-        osc1.connect(filter);
-        osc2.connect(osc2Gain);
-        osc2Gain.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + duration + 0.05);
-        osc2.stop(now + duration + 0.05);
+        source.connect(gain);
+        gain.connect(getGuitarBus());
+        source.start(now);
+        source.stop(now + duration + 0.65);
     } catch (e) {
         console.warn('Audio playback skipped:', e);
     }
@@ -279,7 +330,7 @@ function renderControls() {
 
     const sub = document.getElementById('headerSubtitle');
     if (state.mode === 'analyzer') {
-        sub.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-accentCyan"></span> Chord Analyzer Mode · ${tuning.label}`;
+        sub.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-accentCyan"></span> Chord Analyzer · ${tuning.label}`;
     } else {
         const laText = state.layerA.enabled ? `${NOTES[state.layerA.root]} ${esc(state.layerA.type)}` : 'Empty';
         sub.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-accentCyan"></span> ${laText}${state.layerB.enabled ? ` <span class="text-slate-600">+</span> <span class="w-1.5 h-1.5 rounded-full bg-accentPink"></span> ${NOTES[state.layerB.root]} ${esc(state.layerB.type)}` : ''} · ${tuning.label}`;
@@ -296,8 +347,8 @@ function renderControls() {
     layerABtn.classList.toggle('layer-empty', !state.layerA.enabled);
     layerBBtn.classList.toggle('layer-empty', !state.layerB.enabled);
 
-    document.getElementById('viewScaleBtn').className = `py-1.5 rounded-lg font-medium transition ${activeObj.enabled && activeObj.view === 'scale' ? 'bg-slate-700/80 text-white' : 'text-slate-400 hover:text-slate-200'}`;
-    document.getElementById('viewChordBtn').className = `py-1.5 rounded-lg font-medium transition ${activeObj.enabled && activeObj.view === 'chord' ? 'bg-slate-700/80 text-white' : 'text-slate-400 hover:text-slate-200'}`;
+    document.getElementById('viewScaleBtn').className = `py-1.5 rounded-lg font-medium transition ${activeObj.view === 'scale' ? 'bg-slate-700/80 text-white' : 'text-slate-400 hover:text-slate-200'}`;
+    document.getElementById('viewChordBtn').className = `py-1.5 rounded-lg font-medium transition ${activeObj.view === 'chord' ? 'bg-slate-700/80 text-white' : 'text-slate-400 hover:text-slate-200'}`;
     document.getElementById('scaleTypeSection').classList.toggle('hidden', activeObj.view !== 'scale');
     document.getElementById('chordTypeSection').classList.toggle('hidden', activeObj.view !== 'chord');
 
@@ -708,6 +759,7 @@ document.getElementById('layerBBtn').onclick = (e) => { if (e.target.id !== 'cle
 document.getElementById('clearLayerA').onclick = () => { state.layerA.enabled = false; renderAll(); };
 document.getElementById('clearLayerB').onclick = () => { state.layerB.enabled = false; renderAll(); };
 
+document.getElementById('clearRootBtn').onclick = () => { const o = state.activeLayer === 'A' ? state.layerA : state.layerB; o.enabled = false; renderAll(); };
 document.getElementById('viewScaleBtn').onclick = () => { const o = state.activeLayer === 'A' ? state.layerA : state.layerB; o.view = 'scale'; o.customIntervals = null; if (!SCALES[o.type]) o.type = 'Major'; o.enabled = true; renderAll(); };
 document.getElementById('viewChordBtn').onclick = () => { const o = state.activeLayer === 'A' ? state.layerA : state.layerB; o.view = 'chord'; o.customIntervals = null; if (!CHORDS[o.type]) o.type = 'Major'; o.enabled = true; renderAll(); };
 document.getElementById('posAllBtn').onclick = () => { state.cagedShape = 'All'; renderAll(); };
