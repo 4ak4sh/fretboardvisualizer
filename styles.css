@@ -1,0 +1,195 @@
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #080c10;
+}
+::-webkit-scrollbar-thumb {
+    background: #1f2b38;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #00e5ff55;
+}
+
+/* Rosewood Wood Grain Texture */
+.fretboard-wood {
+    background-color: #3d2c20;
+    background-image:
+        repeating-linear-gradient(
+            90deg,
+            rgba(0, 0, 0, 0.08) 0px,
+            rgba(0, 0, 0, 0.08) 2px,
+            transparent 2px,
+            transparent 6px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.025) 0px,
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px,
+            transparent 9px
+        ),
+        linear-gradient(180deg, #433023 0%, #3a291e 50%, #2f2017 100%);
+    box-shadow: inset 12px 0 24px rgba(0, 0, 0, 0.45), inset -12px 0 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Metallic Fret Wire */
+.fret-wire {
+    background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 40%, #475569 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+}
+
+/* Cream/White Nut */
+.guitar-nut {
+    background: linear-gradient(180deg, #f8f5e6 0%, #e5dec5 65%, #bfb699 100%);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Guitar Strings */
+.string-wire {
+    background: linear-gradient(90deg, #64748b 0%, #f1f5f9 45%, #94a3b8 100%);
+    box-shadow: 1px 0 3px rgba(0, 0, 0, 0.75);
+}
+
+/* Neon Glows */
+.glow-cyan {
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.65), 0 0 20px rgba(0, 229, 255, 0.25);
+}
+.glow-cyan-root {
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.95), 0 0 26px rgba(0, 229, 255, 0.5), inset 0 0 6px rgba(255, 255, 255, 0.6);
+}
+.glow-pink {
+    box-shadow: 0 0 10px rgba(255, 61, 127, 0.65), 0 0 20px rgba(255, 61, 127, 0.25);
+}
+.glow-pink-root {
+    box-shadow: 0 0 14px rgba(255, 61, 127, 0.95), 0 0 26px rgba(255, 61, 127, 0.5), inset 0 0 6px rgba(255, 255, 255, 0.6);
+}
+.glow-gold {
+    box-shadow: 0 0 12px rgba(255, 214, 0, 0.85), 0 0 24px rgba(255, 214, 0, 0.45);
+}
+.glow-dual {
+    background: linear-gradient(135deg, #00e5ff 48%, #ff3d7f 52%);
+    box-shadow: -3px 0 10px rgba(0, 229, 255, 0.65), 3px 0 10px rgba(255, 61, 127, 0.65);
+}
+
+/* Vertical edge tabs */
+.vertical-tab {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+}
+
+/* Smooth panel transitions */
+.drawer-panel {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Closed drawers */
+.drawer-panel { transition-property: transform, opacity, width, visibility; transition-duration: 0.3s; }
+.drawer-panel.is-closed { visibility: hidden; }
+@media (min-width: 1024px) {
+    .drawer-panel > * { min-width: 319px; }
+    .drawer-panel.is-closed { width: 0; border-width: 0; transform: none; }
+}
+
+/* Tab and layer states (IDs outrank the utility classes) */
+#toggleLeftTab, #toggleRightTab { color: #cbd5e1; border-color: #334155; }
+#toggleLeftTab.is-active, #toggleRightTab.is-active { color: #00e5ff; border-color: #00e5ff; background: #00e5ff1a; }
+.layer-empty > div { opacity: 0.45; }
+button, label, select, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* Phones and small tablets: bottom bar + bottom sheets */
+@media (max-width: 1023.98px) {
+    body { height: 100dvh; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    header { padding-top: max(0.625rem, env(safe-area-inset-top, 0px)) !important; }
+    header > div:first-child { min-width: 0; overflow: hidden; }
+    #headerSubtitle { white-space: nowrap; }
+    main { padding-bottom: 48px; }
+    #toggleLeftTab, #toggleRightTab {
+        position: absolute; top: auto; bottom: 0; width: 50%; height: 48px; padding: 0;
+        transform: none; writing-mode: horizontal-tb; border-radius: 0; border-width: 1px 0 0;
+    }
+    #toggleLeftTab { left: 0; }
+    #toggleRightTab { right: 0; }
+    #leftPanel, #rightPanel {
+        top: auto; bottom: 48px; left: 0; right: 0; width: 100%; height: 50dvh; max-height: calc(100% - 48px);
+        transform: none; border-width: 1px 0 0; border-radius: 16px 16px 0 0;
+    }
+    #leftPanel.is-closed, #rightPanel.is-closed { transform: translateY(calc(100% + 48px)); }
+    main:has(.drawer-panel:not(.is-closed)) #fretboardSection { padding-bottom: 50dvh; }
+    .drawer-panel button, .drawer-panel label, .drawer-panel select { min-height: 40px; }
+    select, input { font-size: 16px !important; }
+    #toast { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); white-space: nowrap; }
+}
+@media (max-width: 440px) {
+    header { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+    header > div:first-child > div:first-child { display: none; }
+}
+
+/* Desktop: panels float over the sides so the neck stays centred on the screen */
+@media (min-width: 1024px) {
+    #toggleLeftTab, #toggleRightTab { width: 29px; flex-shrink: 0; }
+    #leftPanel, #rightPanel { position: absolute; top: 0; bottom: 0; }
+    #leftPanel { left: 29px; }
+    #rightPanel { right: 29px; }
+}
+/* Narrow desktop windows have no room beside the neck, so make space instead of covering it */
+@media (min-width: 1024px) and (max-width: 1119.98px) {
+    main:has(#leftPanel:not(.is-closed)) #fretboardSection { padding-left: 336px; }
+    main:has(#rightPanel:not(.is-closed)) #fretboardSection { padding-right: 336px; }
+}
+
+/* Fret height: fixed on phones, fills the window height on desktop */
+.fret-row { height: var(--fret-h, 46px); flex-shrink: 0; }
+@media (min-width: 1024px) {
+    /* 160px = top bar, string labels, nut and padding; 18 = number of frets */
+    #fretboardSection { --fret-h: clamp(36px, calc((100dvh - 160px) / 18), 72px); }
+    /* leave room for the chord bar in Analyzer mode */
+    #fretboardSection:has(#analyzerBanner:not(.hidden)) { --fret-h: clamp(36px, calc((100dvh - 250px) / 18), 72px); }
+    #fretboardSection > .relative { padding-bottom: 0; }
+}
+
+/* Horizontal neck: nut on the left, low E at the bottom (mirrored for left-handed) */
+#neckHolder { width: 100%; display: flex; justify-content: center; flex-shrink: 0; }
+#rotateBtn[aria-pressed="true"] { color: #00e5ff; border-color: #00e5ff; }
+.horizontal #neckHolder { display: block; position: relative; margin: 0 auto; }
+.horizontal #neckWrap {
+    position: absolute; left: 50%; top: 50%; width: 270px; max-width: none; padding-bottom: 0;
+    transform: translate(-50%, -50%) rotate(-90deg);
+}
+.horizontal.lefty #neckWrap { transform: translate(-50%, -50%) rotate(90deg); }
+/* keep labels upright */
+.horizontal #openStringsHeader button, .horizontal #fretsContainer button > div, .horizontal .fret-num { display: flex; rotate: 90deg; }
+.horizontal.lefty #openStringsHeader button, .horizontal.lefty #fretsContainer button > div, .horizontal.lefty .fret-num { rotate: -90deg; }
+.horizontal #fretNumbersLeft > div, .horizontal #fretNumbersRight > div { justify-content: center; }
+#fretboardSection.horizontal { overflow-x: auto; }
+@media (min-width: 1024px) {
+    #fretboardSection.horizontal { --fret-h: clamp(40px, calc((100vw - 760px) / 18), 72px) !important; justify-content: safe center; }
+    .horizontal #neckWrap { width: 360px; }
+    .horizontal #rotateBtn { align-self: center; }
+}
+
+/* Phone held sideways: little height, so drawers move to the sides and bars shrink */
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+    header { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
+    #headerSubtitle { display: none; }
+    main { padding-bottom: 40px; }
+    #toggleLeftTab, #toggleRightTab { height: 40px; }
+    #leftPanel, #rightPanel {
+        top: 0; bottom: 40px; height: auto; max-height: none; width: 300px; border-radius: 0;
+    }
+    #leftPanel { right: auto; border-width: 0 1px 0 0; }
+    #rightPanel { left: auto; border-width: 0 0 0 1px; }
+    #leftPanel.is-closed { transform: translateX(-110%); }
+    #rightPanel.is-closed { transform: translateX(110%); }
+    #fretboardSection { padding-top: 8px; padding-bottom: 8px; }
+    main:has(#leftPanel:not(.is-closed)) #fretboardSection { padding: 8px 8px 8px 308px; }
+    main:has(#rightPanel:not(.is-closed)) #fretboardSection { padding: 8px 308px 8px 8px; }
+    .horizontal #neckWrap { width: 240px; }
+    #analyzerBanner { margin-bottom: 4px; padding: 4px 8px; }
+    #barHint { display: none; }
+}

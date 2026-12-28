@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Guitar Visualizer & Chord Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        bgDeep: '#080c10',
+                        bgPanel: '#0d131a',
+                        bgCard: '#141c26',
+                        accentCyan: '#00e5ff',
+                        accentPink: '#ff3d7f',
+                        accentGold: '#ffd600',
+                        wood: '#3d2c20',
+                        woodDark: '#2a1d14',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-bgDeep text-slate-100 h-screen w-screen overflow-hidden flex flex-col select-none">
+
+    <!-- Subtle Ambient Background -->
+    <div class="fixed inset-0 pointer-events-none opacity-25 z-0"
+         style="background: radial-gradient(circle at 20% 20%, rgba(0,229,255,0.12), transparent 40%), radial-gradient(circle at 80% 70%, rgba(255,61,127,0.08), transparent 45%);">
+    </div>
+
+    <!-- Compact Top Bar -->
+    <header class="relative z-30 flex items-center justify-between px-4 py-2.5 bg-bgPanel/90 backdrop-blur-md border-b border-slate-800/80 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accentCyan/20 to-accentCyan/5 border border-accentCyan/40 flex items-center justify-center">
+                <svg class="w-4 h-4 text-accentCyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-semibold tracking-tight leading-none">
+                    <span class="font-serif italic text-accentCyan text-base sm:text-lg mr-1">Fretboard</span>Visualizer
+                </h1>
+                <p id="headerSubtitle" class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-accentCyan"></span> E Major Scale
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Metronome Quick Controls -->
+            <div class="flex shrink-0 items-center gap-1.5 px-2.5 py-1 rounded-lg bg-bgCard border border-slate-700/80 text-xs">
+                <button id="metronomeToggleBtn" class="text-accentCyan hover:text-white font-semibold flex items-center gap-1">
+                    <span id="metroBeatDot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+                    <span>BPM</span>
+                </button>
+                <input id="bpmInput" type="number" min="40" max="240" value="90"
+                       class="w-12 bg-transparent text-slate-200 font-semibold text-center focus:outline-none">
+            </div>
+
+            <!-- Quick Audio / Strum Button -->
+            <button id="headerStrumBtn" class="px-3 py-1.5 rounded-lg bg-bgCard hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+                <svg class="w-3.5 h-3.5 text-accentCyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <span class="hidden sm:inline">Play</span>
+            </button>
+
+            <!-- Legend / Help Button -->
+            <button id="helpBtn" title="Legend & Help" class="w-8 h-8 rounded-lg bg-bgCard hover:bg-slate-800 border border-slate-700/80 text-accentCyan flex items-center justify-center transition active:scale-95">
+                <span class="font-bold text-sm">?</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="relative flex-1 flex overflow-hidden z-10">
+
+        <!-- Left Edge Toggle Tab (Visualizer) -->
+        <button id="toggleLeftTab"
+                class="vertical-tab fixed lg:relative left-0 top-1/2 -translate-y-1/2 lg:translate-y-0 lg:top-auto z-40 px-1.5 py-5 bg-bgPanel/95 hover:bg-bgCard border-y border-r border-accentCyan/40 text-accentCyan text-xs font-semibold tracking-wider uppercase rounded-r-xl shadow-lg shadow-black/50 flex items-center justify-center gap-2 transition">
+            <span>Visualizer</span>
+        </button>
+
+        <!-- LEFT PANEL: Visualizer Drawer -->
+        <aside id="leftPanel"
+               class="drawer-panel absolute lg:relative inset-y-0 left-0 z-30 w-[300px] sm:w-[320px] lg:w-[320px] bg-bgPanel/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col overflow-hidden -translate-x-full lg:translate-x-0">
+            <!-- Panel Header -->
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 shrink-0">
+                <h2 class="text-sm font-semibold text-accentCyan tracking-wide">Guitar Visualizer</h2>
+                <button id="closeLeftBtn" class="text-xs font-semibold text-blue-400 hover:text-blue-300 px-2 py-1 rounded">Done</button>
+            </div>
+
+            <!-- Scrollable Controls -->
+            <div class="flex-1 overflow-y-auto px-4 py-3 space-y-4 text-xs">
+
+                <!-- Active Layer Indicator & Selector -->
+                <div class="space-y-1.5">
+                    <div id="layerABtn" class="flex items-center justify-between px-3 py-2 rounded-xl border cursor-pointer transition bg-accentCyan/10 border-accentCyan/50">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-accentCyan glow-cyan"></span>
+                            <div class="leading-tight">
+                                <div class="font-semibold text-slate-100">Layer A</div>
+                                <div id="layerASummary" class="text-[10px] text-accentCyan/90">E Major Scale</div>
+                            </div>
+                        </div>
+                        <button id="clearLayerA" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800/80">Clear</button>
+                    </div>
+
+                    <div id="layerBBtn" class="flex items-center justify-between px-3 py-2 rounded-xl border cursor-pointer transition bg-bgCard border-slate-800 hover:border-accentPink/40">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-accentPink"></span>
+                            <div class="leading-tight">
+                                <div class="font-semibold text-slate-100">Layer B</div>
+                                <div id="layerBSummary" class="text-[10px] text-slate-400">Empty</div>
+                            </div>
+                        </div>
+                        <button id="clearLayerB" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800/80">Clear</button>
+                    </div>
+                </div>
+
+                <!-- View Toggle: Scale / Chord -->
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 mb-1.5">View</div>
+                    <div class="grid grid-cols-2 gap-1.5 bg-bgCard p-1 rounded-xl border border-slate-800">
+                        <button id="viewScaleBtn" class="py-1.5 rounded-lg font-medium transition bg-slate-700/80 text-white">Scale</button>
+                        <button id="viewChordBtn" class="py-1.5 rounded-lg font-medium transition text-slate-400 hover:text-slate-200">Chord</button>
+                    </div>
+                </div>
+
+                <!-- CAGED Position Selector -->
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 mb-1.5">Position (CAGED)</div>
+                    <button id="posAllBtn" class="w-full py-1.5 mb-1.5 rounded-lg font-medium border transition bg-accentCyan/15 border-accentCyan/50 text-accentCyan">All Frets</button>
+                    <div id="cagedGrid" class="grid grid-cols-5 gap-1.5"></div>
+                </div>
+
+                <!-- Display Mode -->
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 mb-1.5">Display</div>
+                    <div class="grid grid-cols-3 gap-1 bg-bgCard p-1 rounded-xl border border-slate-800">
+                        <button data-display="clean" class="display-btn py-1.5 rounded-lg font-medium transition text-slate-400 hover:text-slate-200">Clean</button>
+                        <button data-display="notes" class="display-btn py-1.5 rounded-lg font-medium transition bg-slate-700/80 text-white">Notes</button>
+                        <button data-display="intervals" class="display-btn py-1.5 rounded-lg font-medium transition text-slate-400 hover:text-slate-200">1 2 3</button>
+                    </div>
+                </div>
+
+                <!-- Fretboard Focus (All Notes + Music Notes + Clear picks) -->
+                <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                    <div class="text-[11px] font-medium text-slate-400">Fretboard Focus</div>
+                    <button id="allNotesBtn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border bg-bgCard border-slate-800 text-slate-200 transition">
+                        <span class="font-medium">All Notes</span>
+                        <span id="allNotesBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 uppercase">Off</span>
+                    </button>
+                    <div class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Music Notes</div>
+                    <div id="focusNotesGrid" class="grid grid-cols-4 gap-1.5"></div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span id="focusCountLabel" class="text-accentCyan">0 selected</span>
+                        <button id="clearFocusBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">Clear picks</button>
+                    </div>
+                </div>
+
+                <!-- Root Note Selector Grid -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-medium text-slate-400">Root Note</span>
+                        <span id="currentRootBadge" class="text-[11px] font-semibold text-accentCyan">E</span>
+                    </div>
+                    <div id="rootNoteGrid" class="grid grid-cols-3 gap-1.5"></div>
+                </div>
+
+                <!-- Scale / Chord Type Selector -->
+                <div id="scaleTypeSection">
+                    <div class="text-[11px] font-medium text-slate-400 mb-1.5">Scale Type</div>
+                    <div id="scaleTypeList" class="space-y-1 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div id="chordTypeSection" class="hidden">
+                    <div class="text-[11px] font-medium text-slate-400 mb-1.5">Chord Type</div>
+                    <div id="chordTypeList" class="grid grid-cols-2 gap-1.5"></div>
+                </div>
+
+                <!-- Target Notes Highlighting -->
+                <div class="pt-2 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-medium text-accentGold flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-accentGold glow-gold"></span> Target Notes
+                        </span>
+                        <button id="clearTargetsBtn" class="text-[10px] text-slate-400 hover:text-white">Clear</button>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mb-2">Highlight specific notes in glowing gold across the neck.</p>
+                    <div id="targetNotesGrid" class="grid grid-cols-4 gap-1.5"></div>
+                </div>
+
+                <!-- Tuning & Handedness -->
+                <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                    <div class="text-[11px] font-medium text-slate-400">Tuning &amp; Layout</div>
+                    <select id="tuningSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-bgCard border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-accentCyan/60">
+                        <option value="standard">Standard (E A D G B E)</option>
+                        <option value="dropD">Drop D (D A D G B E)</option>
+                        <option value="halfStep">Half-Step Down (Eb Ab Db Gb Bb Eb)</option>
+                        <option value="dadgad">DADGAD (D A D G A D)</option>
+                        <option value="openG">Open G (D G D G B D)</option>
+                    </select>
+                    <button id="leftHandedBtn" class="w-full py-1.5 rounded-lg bg-bgCard hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium transition">
+                        Left-Handed Neck: <span id="leftHandedState" class="text-accentCyan">Off</span>
+                    </button>
+                </div>
+
+                <!-- Custom Scales Saved List -->
+                <div id="savedCustomScalesBox" class="pt-2 border-t border-slate-800/80 hidden">
+                    <div class="text-[11px] font-medium text-slate-400 mb-1.5">Custom Scales</div>
+                    <div id="customScalesList" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Backup / JSON Export & Import -->
+                <div class="pt-2 border-t border-slate-800/80">
+                    <div class="text-[11px] font-medium text-slate-400 mb-1.5">Backup &amp; Share</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="exportJsonBtn" class="py-1.5 rounded-lg bg-bgCard hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium">Export JSON</button>
+                        <label class="py-1.5 rounded-lg bg-bgCard hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-center cursor-pointer">
+                            Import JSON
+                            <input id="importJsonInput" type="file" accept="application/json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER: Vertical Guitar Fretboard Canvas -->
+        <section id="fretboardSection" class="flex-1 flex flex-col items-center overflow-y-auto overflow-x-hidden px-4 sm:px-8 py-4 relative">
+
+            <!-- Mode Banner when in Analyzer Mode -->
+            <div id="analyzerBanner" class="hidden sticky top-0 z-20 w-full max-w-[400px] mb-3 p-2 rounded-xl bg-bgPanel border border-accentCyan/30 text-xs flex-wrap items-center gap-2 shrink-0">
+                <div id="barChordName" class="flex-1 min-w-0 truncate text-base font-bold text-accentCyan" aria-live="polite">No Chord</div>
+                <button id="barStrumBtn" class="px-3 py-2 rounded-lg bg-accentCyan/15 border border-accentCyan/40 text-accentCyan font-semibold">Strum</button>
+                <button id="barAddBtn" class="px-3 py-2 rounded-lg bg-bgCard border border-slate-700 font-semibold">+ Add</button>
+                <button id="barClearBtn" class="px-3 py-2 rounded-lg bg-red-950/30 border border-red-900/50 text-red-400 font-semibold">Clear</button>
+                <p id="barHint" class="w-full text-[11px] text-slate-400">Tap frets to place notes. Tap the circles above the nut for open (O) or muted (X).</p>
+            </div>
+
+            <button id="rotateBtn" aria-pressed="false" class="self-end shrink-0 mb-2 px-3 py-1.5 rounded-lg bg-bgCard border border-slate-700 text-xs font-medium text-slate-200">⟳ Rotate neck</button>
+
+            <!-- Fretboard Outer Container -->
+            <div id="neckHolder">
+            <div id="neckWrap" class="relative w-full max-w-[360px] sm:max-w-[400px] flex flex-col items-center shrink-0 pb-12">
+
+                <!-- Top Open / Muted / Tuning Headers -->
+                <div id="openStringsHeader" class="w-full grid grid-cols-6 px-7 mb-1.5"></div>
+
+                <!-- The Fretboard Body with Fret Numbers on BOTH sides -->
+                <div class="relative w-full flex">
+                    <!-- Left Fret Numbers -->
+                    <div id="fretNumbersLeft" class="w-7 pr-1.5 flex flex-col text-[10px] text-slate-400 font-medium text-right shrink-0"></div>
+
+                    <!-- Rosewood Neck -->
+                    <div id="fretboardNeck" class="relative flex-1 fretboard-wood rounded-b-xl border-x border-b border-amber-950/80 overflow-hidden shadow-2xl shadow-black/80">
+                        <div class="guitar-nut w-full h-3 relative z-10"></div>
+                        <div id="fretsContainer" class="relative w-full"></div>
+                    </div>
+
+                    <!-- Right Fret Numbers -->
+                    <div id="fretNumbersRight" class="w-7 pl-1.5 flex flex-col text-[10px] text-slate-400 font-medium text-left shrink-0"></div>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: Chord Analyzer Drawer -->
+        <aside id="rightPanel"
+               class="drawer-panel absolute lg:relative inset-y-0 right-0 z-30 w-[300px] sm:w-[320px] lg:w-[320px] bg-bgPanel/95 backdrop-blur-xl border-l border-slate-800/80 flex flex-col overflow-hidden translate-x-full">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 shrink-0">
+                <h2 class="text-sm font-semibold text-accentCyan tracking-wide">Chord Analyzer</h2>
+                <button id="closeRightBtn" class="text-xs font-semibold text-blue-400 hover:text-blue-300 px-2 py-1 rounded">Done</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-4 py-3 space-y-4 text-xs">
+                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-bgCard border border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-slate-400 font-bold text-sm">X</span>
+                        <div>
+                            <div class="font-medium text-slate-200">Mute Strings</div>
+                            <div id="mutedCountText" class="text-[10px] text-slate-400">0 strings muted</div>
+                        </div>
+                    </div>
+                    <button id="clearMutesBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 transition">Clear</button>
+                </div>
+
+                <div>
+                    <div class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase mb-1.5">Analyze Chords</div>
+                    <div class="p-3.5 rounded-xl bg-bgCard border border-slate-800/90 space-y-1">
+                        <div id="detectedChordName" class="text-lg font-bold text-accentCyan tracking-tight">No Chord</div>
+                        <div id="detectedChordNotes" class="text-xs font-medium text-slate-300 tracking-widest">Click frets to build</div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 mt-2">
+                        <button id="strumAnalyzerBtn" class="py-2 rounded-xl bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/40 text-accentCyan font-semibold transition active:scale-95">Strum</button>
+                        <button id="addChordBtn" class="py-2 rounded-xl bg-bgCard hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition active:scale-95">+ Add</button>
+                        <button id="clearAnalyzerBtn" class="py-2 rounded-xl bg-red-950/30 hover:bg-red-900/40 border border-red-900/50 text-red-400 font-semibold transition active:scale-95">Clear</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase mb-1.5">Also Matches</div>
+                    <div id="alsoMatchesList" class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-bgCard border border-slate-800 text-slate-400 text-[11px]">None</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase mb-1.5">Sounds Good With</div>
+                    <div id="companionsList" class="flex flex-wrap gap-1.5">
+                        <span class="text-slate-500 text-[11px]">Build a chord to see companion chords.</span>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Chord Progressions</div>
+                        <button id="playProgressionBtn" class="hidden text-[11px] font-semibold text-accentCyan hover:text-white flex items-center gap-1">
+                            ▶ Play All
+                        </button>
+                    </div>
+                    <div id="progressionList" class="space-y-1.5 mb-2"></div>
+                    <div id="emptyProgressionBox" class="p-4 rounded-xl border border-dashed border-accentCyan/30 bg-accentCyan/5 text-center text-[11px] text-accentCyan/80">
+                        Use <strong>+ Add</strong> above to save chords to a progression
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800/80">
+                    <div class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase mb-2">Custom Scales</div>
+                    <div class="flex gap-1.5">
+                        <input id="customScaleNameInput" type="text" placeholder="Scale name..."
+                               class="flex-1 px-2.5 py-1.5 rounded-lg bg-bgCard border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-accentCyan/60">
+                        <button id="saveCustomScaleBtn" class="px-3 py-1.5 rounded-lg bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/40 text-accentCyan font-medium transition">Save</button>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1.5">Saves the currently placed analyzer notes as a reusable custom scale in Layer A.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Edge Toggle Tab (Analyzer) -->
+        <button id="toggleRightTab"
+                class="vertical-tab fixed lg:relative right-0 top-1/2 -translate-y-1/2 lg:translate-y-0 lg:top-auto z-40 px-1.5 py-5 bg-bgPanel/95 hover:bg-bgCard border-y border-l border-slate-700 hover:border-accentCyan/40 text-slate-200 hover:text-accentCyan text-xs font-semibold tracking-wider uppercase rounded-l-xl shadow-lg shadow-black/50 flex items-center justify-center gap-2 transition">
+            <span>Analyzer</span>
+        </button>
+
+    </main>
+
+    <!-- Legend / Help Modal -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-bgPanel border border-slate-700/80 rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-white">Fretboard Legend</h3>
+                <button id="closeHelpBtn" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+            </div>
+            <div class="space-y-3 text-xs text-slate-300">
+                <div class="flex items-center gap-3">
+                    <span class="w-5 h-5 rounded-full bg-accentCyan glow-cyan shrink-0"></span>
+                    <div><strong class="text-accentCyan">Layer A (Cyan):</strong> Primary scale or chord overlay. Root notes pulse brighter.</div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-5 h-5 rounded-full bg-accentPink glow-pink shrink-0"></span>
+                    <div><strong class="text-accentPink">Layer B (Pink):</strong> Secondary overlay to see how chords interlock with scales.</div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-5 h-5 rounded-full bg-accentGold glow-gold shrink-0"></span>
+                    <div><strong class="text-accentGold">Target Notes (Gold):</strong> Highlighted notes across the entire neck.</div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-5 h-5 rounded-full glow-dual shrink-0"></span>
+                    <div><strong class="text-white">Split Dot:</strong> Note belongs to both Layer A and Layer B.</div>
+                </div>
+            </div>
+            <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                Tip: Click any note on the fretboard to hear a synthesized plucked guitar tone.
+            </div>
+            <button id="closeHelpConfirmBtn" class="w-full py-2 rounded-xl bg-accentCyan/20 hover:bg-accentCyan/30 border border-accentCyan/50 text-accentCyan font-semibold text-xs transition">Got it</button>
+        </div>
+    </div>
+
+    <!-- Non-intrusive Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 border border-accentCyan/40 text-xs text-slate-100 shadow-xl opacity-0 pointer-events-none transition duration-300"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
