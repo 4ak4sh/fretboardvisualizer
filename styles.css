@@ -193,3 +193,6 @@ button, label, select, input { touch-action: manipulation; -webkit-tap-highlight
     #analyzerBanner { margin-bottom: 4px; padding: 4px 8px; }
     #barHint { display: none; }
 }
+
+/* Use the visible height on phones: 100vh hides the bottom bar behind the browser toolbar */
+body.h-screen { height: 100vh; height: 100dvh; }
