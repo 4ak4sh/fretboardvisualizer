@@ -489,10 +489,6 @@ function renderControls() {
 
 function renderFretboard() {
     const isAnalyzer = (state.mode === 'analyzer');
-    const banner = document.getElementById('analyzerBanner');
-    banner.classList.toggle('hidden', !isAnalyzer);
-    banner.classList.toggle('flex', isAnalyzer);
-
     const section = document.getElementById('fretboardSection');
     section.classList.toggle('horizontal', state.horizontal);
     section.classList.toggle('lefty', state.leftHanded);
@@ -646,8 +642,6 @@ function renderAnalyzerPanel() {
     const res = analyzeCurrentVoicing();
     document.getElementById('mutedCountText').textContent = `${res.mutedCount} string${res.mutedCount === 1 ? '' : 's'} muted`;
     document.getElementById('detectedChordName').textContent = res.primary;
-    document.getElementById('barChordName').textContent = res.primary;
-    document.getElementById('barHint').classList.toggle('hidden', res.primary !== 'No Chord');
     document.getElementById('detectedChordNotes').textContent = res.notesText;
 
     const alsoEl = document.getElementById('alsoMatchesList');
@@ -725,7 +719,7 @@ const desktopQuery = window.matchMedia('(min-width: 1024px)');
 document.addEventListener('click', (e) => {
     if (state.activePanel === 'none') return;
     const hits = sel => e.composedPath().some(n => n.matches?.(sel));
-    if (hits('#rotateBtn, #analyzerBanner, #leftPanel, #rightPanel, #toggleLeftTab, #toggleRightTab, header, #helpModal')) return;
+    if (hits('#rotateBtn, #leftPanel, #rightPanel, #toggleLeftTab, #toggleRightTab, header, #helpModal')) return;
     // Playing or placing notes must not close a panel
     if (hits('button[data-s], [data-nut-string], [data-open-play]')) return;
     closePanels();
@@ -884,18 +878,12 @@ document.getElementById('importJsonInput').onchange = (e) => {
     e.target.value = ''; // allow importing the same file again
 };
 
-// Chord bar above the neck shares the Analyzer window's actions
-['Strum:strumAnalyzerBtn', 'Add:addChordBtn', 'Clear:clearAnalyzerBtn'].forEach(pair => {
-    const [name, id] = pair.split(':');
-    document.getElementById(`bar${name}Btn`).onclick = document.getElementById(id).onclick;
-});
-
 // A CSS rotation doesn't change layout size, so give the holder the swapped dimensions
 document.getElementById('rotateBtn').onclick = () => { state.horizontal = !state.horizontal; renderAll(); sizeNeck(); };
 function sizeNeck() {
     const holder = document.getElementById('neckHolder');
     const wrap = document.getElementById('neckWrap');
-    holder.style.width = state.horizontal ? `${wrap.offsetHeight}px` : '';
+    holder.style.setProperty('--neck-len', `${wrap.offsetHeight}px`); // the neck scrolls inside the holder
     holder.style.height = state.horizontal ? `${wrap.offsetWidth}px` : '';
 }
 if (window.ResizeObserver) new ResizeObserver(sizeNeck).observe(document.getElementById('neckWrap'));
