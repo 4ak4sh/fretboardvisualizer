@@ -270,3 +270,46 @@ body.h-screen { height: var(--app-h, 100dvh); }
     #fretboardSection:not(.horizontal) #rotateBtn { top: 22px; }
     #fretboardSection.horizontal #rotateBtn { margin-bottom: 24px; }
 }
+
+/* Phone held sideways: Rotate neck is pinned at the top and the neck scrolls under it */
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    #fretboardSection { position: static; padding-top: 46px !important; }
+    #fretboardSection #rotateBtn {
+        position: absolute; top: 8px; left: 0; right: 0; width: max-content; margin: 0 auto; z-index: 22;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    }
+    /* Analyzer: chord bar and button share the top row */
+    #fretboardSection #analyzerBanner { position: absolute; top: 2px; left: 8px; right: 140px; margin: 0 auto; }
+    main:has(#analyzerBanner:not(.hidden)) #fretboardSection #rotateBtn { left: auto; right: 12px; margin: 0; }
+    /* stay clear of an open side drawer */
+    main:has(#leftPanel:not(.is-closed)) :is(#rotateBtn, #analyzerBanner) { left: 308px !important; }
+    main:has(#rightPanel:not(.is-closed)) :is(#rotateBtn, #analyzerBanner) { right: 308px !important; }
+    main:has(#rightPanel:not(.is-closed)):has(#analyzerBanner:not(.hidden)) #rotateBtn { display: none; }
+}
+
+/* Fit fixes */
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    /* size the rotated neck to the height left between header and tabs */
+    #fretboardSection.horizontal { padding-top: 40px !important; padding-bottom: 4px !important; }
+    #fretboardSection.horizontal #neckWrap { width: clamp(170px, calc(var(--app-h, 100dvh) - 136px), 260px); }
+}
+@media (min-width: 1024px) {
+    /* rotated neck sits beside an open panel instead of under it */
+    main:has(#leftPanel:not(.is-closed)) #fretboardSection.horizontal { padding-left: 336px; }
+    main:has(#rightPanel:not(.is-closed)) #fretboardSection.horizontal { padding-right: 336px; }
+    main:has(#leftPanel:not(.is-closed)):has(#fretboardSection.horizontal) #analyzerBanner { left: 336px; }
+    main:has(#rightPanel:not(.is-closed)):has(#fretboardSection.horizontal) #analyzerBanner { right: 336px; }
+}
+@media (max-width: 1023.98px) {
+    /* long header text ends in an ellipsis instead of being cut mid-letter */
+    #headerSubtitle { display: block; overflow: hidden; text-overflow: ellipsis; }
+    #headerSubtitle > span:first-child { display: inline-block; margin-right: 6px; vertical-align: middle; }
+}
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    #headerSubtitle { display: none; }
+}
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    /* round, uncrowded note dots on the slimmer rotated neck */
+    #fretboardSection.horizontal #fretsContainer button > div,
+    #fretboardSection.horizontal #openStringsHeader button { width: 22px; height: 22px; min-width: 22px; font-size: 9px; flex-shrink: 0; }
+}
