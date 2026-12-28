@@ -313,3 +313,16 @@ body.h-screen { height: var(--app-h, 100dvh); }
     #fretboardSection.horizontal #fretsContainer button > div,
     #fretboardSection.horizontal #openStringsHeader button { width: 22px; height: 22px; min-width: 22px; font-size: 9px; flex-shrink: 0; }
 }
+
+/* Phone sideways: chord bar and Rotate neck form one aligned toolbar row */
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    #fretboardSection #analyzerBanner:not(.hidden) {
+        top: 6px; left: 8px; right: 148px; width: auto; max-width: none; height: 40px;
+        margin: 0; padding: 0 4px 0 12px; flex-wrap: nowrap; gap: 6px;
+    }
+    #analyzerBanner button { padding-top: 0; padding-bottom: 0; height: 30px; white-space: nowrap; }
+    #fretboardSection #rotateBtn { top: 6px; height: 40px; white-space: nowrap; }
+    main:has(#analyzerBanner:not(.hidden)) #fretboardSection #rotateBtn { right: 8px; width: 132px; }
+    #fretboardSection, #fretboardSection.horizontal { padding-top: 54px !important; }
+    #fretboardSection.horizontal #neckWrap { width: clamp(170px, calc(var(--app-h, 100dvh) - 150px), 260px); }
+}
