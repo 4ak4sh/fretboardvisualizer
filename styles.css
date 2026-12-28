@@ -326,3 +326,51 @@ body.h-screen { height: var(--app-h, 100dvh); }
     #fretboardSection, #fretboardSection.horizontal { padding-top: 54px !important; }
     #fretboardSection.horizontal #neckWrap { width: clamp(170px, calc(var(--app-h, 100dvh) - 150px), 260px); }
 }
+
+
+/* Unified Rotate neck control: same visual treatment in Visualizer and Analyzer. */
+#fretboardSection #rotateBtn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: 36px;
+    height: 36px;
+    width: max-content;
+    min-width: 0;
+    padding: 0 13px !important;
+    border: 1px solid #334155 !important;
+    border-radius: 8px !important;
+    background: #151d29 !important;
+    color: #e2e8f0 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+}
+#fretboardSection #rotateBtn:hover {
+    background: #1d2938 !important;
+    border-color: #64748b !important;
+}
+#fretboardSection #rotateBtn:focus-visible {
+    outline: 2px solid #00e5ff;
+    outline-offset: 2px;
+}
+#fretboardSection #rotateBtn[aria-pressed="true"] {
+    color: #00e5ff !important;
+    border-color: #00e5ff !important;
+}
+
+/* Keep the Analyzer toolbar's compact landscape layout, without changing button styling. */
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    #fretboardSection #rotateBtn {
+        height: 40px !important;
+        min-height: 40px;
+        padding: 0 13px !important;
+    }
+    main:has(#analyzerBanner:not(.hidden)) #fretboardSection #rotateBtn {
+        width: max-content !important;
+    }
+}
