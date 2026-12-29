@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/logo.svg" alt="Fretzy Logo" width="350">
+  <img src="./assets/logo.svg" alt="Fretzy Logo" width="300">
 
   <p>
     Fretzy is a browser-based guitar fretboard visualizer and chord analyzer.
