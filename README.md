@@ -1,6 +1,4 @@
-# 🎸 Fretzy
-
-**See the whole neck. Understand every note.**
+<img src="./assets/logo.svg" alt="Fretzy Logo" width="350">
 
 Fretzy is a browser-based guitar fretboard visualizer and chord analyzer. Explore scales and chords across 18 frets, build your own voicings, and hear them played back. It works on desktop and mobile, with no build step.
 
