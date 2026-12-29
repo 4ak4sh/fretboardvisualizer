@@ -526,12 +526,13 @@ function renderFretboard() {
         const inA = shown && notesA.has(noteIdx);
         const inB = shown && notesB.has(noteIdx);
         const isRootA = inA && (noteIdx === state.layerA.root);
-        let cls = 'bg-slate-900/90 border-slate-700 text-slate-400';
-        if (inA && inB) cls = 'glow-dual text-white border-transparent';
-        else if (inA) cls = `bg-accentCyan text-slate-950 border-accentCyan ${isRootA ? 'glow-cyan-root' : 'glow-cyan'}`;
-        else if (inB) cls = 'bg-accentPink text-white border-accentPink glow-pink';
-        if (shown && state.targetNotes.has(noteIdx)) cls = 'bg-accentGold text-slate-950 border-accentGold glow-gold';
-        return `<div class="flex justify-center"><button data-open-play="${sIdx}" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border transition active:scale-90 ${cls}">${name}</button></div>`;
+        // Same size and outlined look as the Chord Analyzer's open-string circles
+        let cls = 'bg-slate-900 border-slate-700 text-slate-400';
+        if (inA && inB) cls = 'bg-slate-900 border-t-accentCyan border-l-accentCyan border-b-accentPink border-r-accentPink text-white';
+        else if (inA) cls = `bg-accentCyan/20 border-accentCyan text-accentCyan ${isRootA ? 'glow-cyan-root' : 'glow-cyan'}`;
+        else if (inB) cls = 'bg-accentPink/20 border-accentPink text-accentPink glow-pink';
+        if (shown && state.targetNotes.has(noteIdx)) cls = 'bg-accentGold/20 border-accentGold text-accentGold glow-gold';
+        return `<div class="flex justify-center"><button data-open-play="${sIdx}" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border transition active:scale-90 ${cls}">${name}</button></div>`;
     }).join('');
 
     openHeader.querySelectorAll('[data-nut-string]').forEach(btn => {
@@ -910,3 +911,18 @@ function fitViewport() {
 window.addEventListener('resize', fitViewport);
 window.visualViewport?.addEventListener('resize', fitViewport);
 fitViewport();
+
+// Phone menu: BPM, Play, Help and Rotate neck live behind the header's ⋯ button
+const menuBtn = document.getElementById('menuBtn');
+const headerMenu = document.getElementById('headerMenu');
+const setMenu = (open) => {
+    headerMenu.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+};
+menuBtn.addEventListener('click', () => setMenu(!headerMenu.classList.contains('open')));
+document.addEventListener('click', (e) => { if (!e.target.closest('#menuBtn, #headerMenu')) setMenu(false); });
+document.getElementById('helpBtn').addEventListener('click', () => setMenu(false));
+document.getElementById('menuRotateBtn').addEventListener('click', () => {
+    setMenu(false);
+    document.getElementById('rotateBtn').click();
+});

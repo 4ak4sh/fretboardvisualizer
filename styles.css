@@ -224,3 +224,112 @@ body.h-screen { height: var(--app-h, 100dvh); }
         width: 20px; height: 20px; min-width: 20px; font-size: 9px; flex-shrink: 0;
     }
 }
+
+/* ===== Phone sideways: minimal chrome, so the neck gets the height ===== */
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    header { padding-top: 2px !important; padding-bottom: 2px !important; min-height: 36px; }
+    header > div:first-child > div:first-child { display: none; }   /* logo tile */
+    header button, header input, header label, header > div > div { max-height: 30px; }
+    /* Rotate neck moves into the empty middle of the header */
+    #fretboardSection #rotateBtn {
+        position: fixed; top: 4px; left: 50%; transform: translateX(-50%); z-index: 35;
+        margin: 0; height: 28px; padding: 0 12px; box-shadow: none;
+    }
+    main { padding-bottom: 30px; z-index: auto; }   /* lets the button sit over the header */
+    #toggleLeftTab, #toggleRightTab { height: 30px; font-size: 10px; }
+    #leftPanel, #rightPanel { bottom: 30px; }
+    #fretboardSection, #fretboardSection.horizontal { padding-top: 6px; padding-bottom: 6px; }
+    #fretboardSection.horizontal #neckWrap { width: clamp(180px, calc(var(--app-h, 100dvh) - 84px), 300px); }
+    #neckHolder { scrollbar-width: none; }
+    #neckHolder::-webkit-scrollbar { display: none; }
+    .horizontal #fretsContainer button > div, .horizontal #openStringsHeader button {
+        width: 24px; height: 24px; min-width: 24px; font-size: 10px;
+    }
+}
+
+/* ===== Phones and small tablets: floating iPhone-style tab pill ===== */
+@media (max-width: 1023.98px) {
+    main { padding-bottom: 0; }
+    main::after {   /* the glass capsule behind the two tabs */
+        content: ""; position: absolute; z-index: 40; left: 50%; bottom: 8px; width: 232px; height: 44px;
+        transform: translateX(-50%); border-radius: 999px; pointer-events: none;
+        background: rgba(24, 33, 45, 0.78); border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+        -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+    #toggleLeftTab, #toggleRightTab {
+        z-index: 41; bottom: 12px; width: 110px; height: 36px; border: 0; border-radius: 999px;
+        background: transparent; font-size: 10px;
+    }
+    #toggleLeftTab { left: calc(50% - 112px); }
+    #toggleRightTab { left: calc(50% + 2px); right: auto; }
+    #toggleLeftTab.is-active, #toggleRightTab.is-active { background: rgba(0, 229, 255, 0.16); }
+    #leftPanel, #rightPanel { bottom: 0; padding-bottom: 58px; max-height: 100%; }
+    #fretboardSection, #fretboardSection.horizontal { padding-bottom: 62px; }
+}
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    main::after { bottom: 4px; width: 204px; height: 34px; }
+    #toggleLeftTab, #toggleRightTab { bottom: 7px; width: 96px; height: 28px; }
+    #toggleLeftTab { left: calc(50% - 98px); }
+    #leftPanel, #rightPanel { bottom: 0; padding-bottom: 42px; }
+    #fretboardSection, #fretboardSection.horizontal { padding-bottom: 42px; }
+    #fretboardSection.horizontal #neckWrap { width: clamp(180px, calc(var(--app-h, 100dvh) - 88px), 300px); }
+}
+
+/* ===== Header menu (phones and small tablets) ===== */
+#menuBtn { display: none; }
+@media (max-width: 1023.98px) {
+    #menuBtn { display: block; }
+    #fretboardSection #rotateBtn { display: none; }   /* it lives in the menu here */
+    #headerMenu {
+        display: none; position: absolute; top: calc(100% + 6px); right: 8px; width: 190px;
+        flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; border-radius: 16px;
+        background: #0d131a; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    #headerMenu.open { display: flex; }
+    #headerMenu > * { width: 100%; height: 40px; max-height: none; justify-content: center; }
+    #headerMenu > button { display: flex; align-items: center; }
+    #headerMenu input { max-height: none; }
+    #headerMenu .menu-label { display: inline; }
+}
+
+/* Phone sideways: same overall neck size, but a wider board and slightly smaller dots
+   so the outer strings' notes don't touch the edges */
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    .horizontal #fretNumbersLeft, .horizontal #fretNumbersRight { width: 18px; padding: 0; }
+    .horizontal #openStringsHeader { padding-left: 18px; padding-right: 18px; }
+    .horizontal #fretsContainer button > div, .horizontal #openStringsHeader button {
+        width: 21px; height: 21px; min-width: 21px; font-size: 9px;
+    }
+}
+
+/* Phone sideways: opening a side panel must not move the neck up or down */
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    main:has(#leftPanel:not(.is-closed)) #fretboardSection,
+    main:has(#rightPanel:not(.is-closed)) #fretboardSection { padding-top: 6px; padding-bottom: 42px; }
+    .drawer-panel, .drawer-panel * { overflow-x: hidden; }   /* no stray sideways scrollbar */
+}
+
+/* ===== Floating tabs sit higher, clear of the screen edge and always on top ===== */
+@media (max-width: 1023.98px) {
+    main::after { bottom: 20px; }
+    #toggleLeftTab, #toggleRightTab { bottom: 24px; }
+    #fretboardSection, #fretboardSection.horizontal { padding-bottom: 74px; }
+    #leftPanel, #rightPanel { padding-bottom: 72px; }
+}
+@media (max-width: 1023.98px) and (orientation: landscape) and (max-height: 500px) {
+    main::after { bottom: 12px; }
+    #toggleLeftTab, #toggleRightTab { bottom: 15px; }
+    #leftPanel, #rightPanel { padding-bottom: 52px; }
+    /* the neck keeps its size and moves up 4px to make room */
+    #fretboardSection, #fretboardSection.horizontal,
+    main:has(#leftPanel:not(.is-closed)) #fretboardSection,
+    main:has(#rightPanel:not(.is-closed)) #fretboardSection { padding-top: 2px; padding-bottom: 42px; }
+}
+
+/* Upright neck on phones: breathing space between the header and the open strings */
+@media (max-width: 1023.98px) {
+    #fretboardSection:not(.horizontal),
+    main:has(#leftPanel:not(.is-closed)) #fretboardSection:not(.horizontal),
+    main:has(#rightPanel:not(.is-closed)) #fretboardSection:not(.horizontal) { padding-top: 18px; }
+}
