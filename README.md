@@ -7,7 +7,12 @@
     and hear them played back. It works on desktop and mobile, with no build step.
   </p>
 
+  <a href="https://4ak4sh.github.io/fretzy">
+  <img src="https://img.shields.io/badge/▶_TRY_IT_NOW-fretzy_on_web-06b6d4?style=for-the-badge" alt="Try Fretzy Now">
+</a>
+
 </div>
+
 
 <br>
 
@@ -39,8 +44,12 @@
 
 ## Getting started
 
+You can use **Fretzy** directly in your browser without downloading anything at **[4ak4sh.github.io/fretzy](https://4ak4sh.github.io/fretzy)**.
+
+To run it locally instead:
+
 1. Download or clone the project.
-2. Keep `index.html`, `app.js` and `styles.css` in the same folder, with `logo.svg` inside `assets/`.
+2. Keep `index.html`, `app.js`, and `styles.css` in the same folder, with `logo.svg` inside `assets/`.
 3. Open `index.html` in a modern browser.
 
 To run a local server instead (useful for testing on your phone over the same Wi-Fi):
